@@ -71,7 +71,7 @@ for (const e of sorted) {
 }
 if (missing.length) console.warn('skipped (no file, local or remote): ' + missing.join(', '));
 
-const label = (e) => (e.number ? `Episode ${e.number}` : 'Vlog');
+const label = (e) => (e.pilot ? 'Pilot' : e.number ? `Episode ${e.number}` : 'Vlog');
 const seriesName = (e) => e.series || 'Vlogs';
 const titleLine = (e) => (e.number ? `Episode ${e.number}: ${e.title}` : e.title);
 

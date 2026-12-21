@@ -148,6 +148,18 @@
       "description": "Nobody may say no for a day, and Papa's card is in play.",
       "file": "videos/dont-say-no-24-hours.mp4",
       "md5": "351791ee4ecc8897b36ad692abffb2a8"
+    },
+    {
+      "id": "24-ghante-mummy-ko-ignore",
+      "series": "Ignoring Mom 24hrs",
+      "pilot": true,
+      "title": "24 Ghante Mummy Ko Ignore",
+      "seconds": 1257,
+      "bytes": 65411386,
+      "date": "2026-12-21",
+      "description": "The family has to ignore Mummy for a full 24 hours while she gets twenty attempts to make them talk. The clock runs from 6:30 in the morning to past 9 at night, and it ends with her calling them to eat before the food goes cold.",
+      "file": "videos/24-ghante-mummy-ko-ignore.mp4",
+      "md5": "6284d4c8ec3c259ca3390baa22cabc5f"
     }
   ]
 }
