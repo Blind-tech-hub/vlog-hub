@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 const TOKEN = readFileSync('/home/sandbox/.vault/vercel-token-blind-tech-hub-team-92c496/password', 'utf8').trim();
 const TEAM = 'team_PoalyLVf7bGhP4Z3unSWSVKM';
 const NAME = process.argv[2] || 'blindtechhub-vlog';
-const DIR = process.argv[3] || 'dist';
+const DIR = process.argv[3] || '.';
 
 function walk(dir, base = dir) {
   const out = [];
@@ -16,7 +16,9 @@ function walk(dir, base = dir) {
   }
   return out;
 }
-const files = walk(DIR).map((f) => ({ file: f, data: readFileSync(join(DIR, f), 'utf8') }));
+const SKIP = /^(videos\/|\.git\/|node_modules\/|dist\/)/;
+const files = walk(DIR).filter((f) => !SKIP.test(f) && /\.(html|json|txt|css|js|svg|png|ico|xml)$/i.test(f))
+  .map((f) => ({ file: f, data: readFileSync(join(DIR, f), 'utf8') }));
 console.log('uploading', files.map(f => f.file).join(', '));
 
 const res = await fetch(`https://api.vercel.com/v13/deployments?teamId=${TEAM}&forceNew=1`, {

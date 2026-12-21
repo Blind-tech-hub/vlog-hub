@@ -7,7 +7,7 @@ const arg = (name, fallback = '') => {
   return i === -1 ? fallback : (args[i + 1] ?? fallback);
 };
 const ROOT = dirname(new URL(import.meta.url).pathname);
-const OUT = arg('out', join(ROOT, 'dist'));
+const OUT = arg('out', ROOT);
 const MEDIA_BASE = arg('media-base', '');
 const SITE_URL = arg('site-url', '');
 const DL_BASE = arg('download-base', 'https://raw.githubusercontent.com/Blind-tech-hub/vlog-hub/main/');
@@ -46,13 +46,23 @@ const sorted = [...data.episodes].sort((a, b) => {
   return (b.number || 0) - (a.number || 0);
 });
 
+const remoteOk = async (e) => {
+  try {
+    const res = await fetch(mediaUrl(e.file), { method: 'HEAD' });
+    if (!res.ok) return false;
+    const len = Number(res.headers.get('content-length') || 0);
+    return !e.bytes || !len || len === e.bytes;
+  } catch { return false; }
+};
 const missing = [];
-const live = sorted.filter((e) => {
-  if (e.live === false) return false;
-  if (!existsSync(join(ROOT, e.file))) { missing.push(e.file); return false; }
-  return true;
-});
-if (missing.length) console.warn('skipped (file not in repo yet): ' + missing.join(', '));
+const live = [];
+for (const e of sorted) {
+  if (e.live === false) continue;
+  if (existsSync(join(ROOT, e.file))) { live.push(e); continue; }
+  if (await remoteOk(e)) { live.push(e); continue; }
+  missing.push(e.file);
+}
+if (missing.length) console.warn('skipped (no file, local or remote): ' + missing.join(', '));
 
 const items = live.map((e) => {
   const src = mediaUrl(e.file);
