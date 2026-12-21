@@ -24,7 +24,7 @@
       "title": "The Family Truth",
       "seconds": 867,
       "bytes": 43968570,
-      "date": "2026-12-20",
+      "date": "2026-12-21",
       "description": "No games today. Everyone has to say one truth the rest of the house does not already know.",
       "file": "videos/the-family-truth.mp4",
       "md5": "54169e0502955ff4fe7e1553f4b13a6f"
@@ -36,7 +36,7 @@
       "title": "Hindi Numbers Only",
       "seconds": 865,
       "bytes": 42906702,
-      "date": "2026-12-20",
+      "date": "2026-12-21",
       "description": "English numbers are banned for the day. Say one out loud and you have lost.",
       "file": "videos/hindi-numbers-only.mp4",
       "md5": "d2cda5c07ca93c7aef55cc09a69ebe92"
@@ -48,10 +48,106 @@
       "title": "Hide My Phone",
       "seconds": 871,
       "bytes": 43040027,
-      "date": "2026-12-19",
+      "date": "2026-12-21",
       "description": "Everyone hides their own phone somewhere in the house, then has to find it again. Whoever fails washes the dishes for a week.",
       "file": "videos/hide-my-phone.mp4",
       "md5": "9e549669bdc76821908cf55951724fb1"
+    },
+    {
+      "id": "you-dont-laugh-challenge",
+      "series": "Family Challenges",
+      "number": 8,
+      "title": "You Don't Laugh Challenge: Mom Beat the Whole Family",
+      "seconds": 853,
+      "bytes": 66251975,
+      "date": "2026-12-20",
+      "description": "Laughing is banned for the whole house. One laugh and you are out, and Mummy is the one who breaks everyone.",
+      "file": "videos/you-dont-laugh-challenge.mp4",
+      "md5": "4c95d5a5439258a650728048a8209f7c"
+    },
+    {
+      "id": "answer-only-with-a-question",
+      "series": "Family Challenges",
+      "number": 7,
+      "title": "Answer Only With A Question",
+      "seconds": 860,
+      "bytes": 65956997,
+      "date": "2026-12-20",
+      "description": "Every answer for ten minutes has to be a question.",
+      "file": "videos/answer-only-with-a-question.mp4",
+      "md5": "bb799681d8ab8c2baf601249d951111d"
+    },
+    {
+      "id": "two-truths-and-one-lie",
+      "series": "Family Challenges",
+      "number": 6,
+      "title": "Two Truths and One Lie",
+      "seconds": 858,
+      "bytes": 67376372,
+      "date": "2026-12-20",
+      "description": "Three statements each, two true and one false, and the house has to spot the lie.",
+      "file": "videos/two-truths-and-one-lie.mp4",
+      "md5": "dc4a30ccc70f4cf0a885df9e2eb26441"
+    },
+    {
+      "id": "mummys-memory-test",
+      "series": "Family Challenges",
+      "number": 5,
+      "title": "Mummy's Memory Test",
+      "seconds": 865,
+      "bytes": 67538244,
+      "date": "2026-12-20",
+      "description": "Mummy asks the questions and the family has to answer from memory.",
+      "file": "videos/mummys-memory-test.mp4",
+      "md5": "5c717d1e42bedfa2159166ae250b61e3"
+    },
+    {
+      "id": "the-impression-challenge",
+      "series": "Family Challenges",
+      "number": 4,
+      "title": "The Impression Challenge",
+      "seconds": 864,
+      "bytes": 68850688,
+      "date": "2026-12-20",
+      "description": "Everyone has to do an impression of a person in the house, and the house has to guess who.",
+      "file": "videos/the-impression-challenge.mp4",
+      "md5": "690f9956a98a707d65532bdbc094172d"
+    },
+    {
+      "id": "dont-say-yes-24-hours",
+      "series": "Family Challenges",
+      "number": 3,
+      "title": "24 Hours Without Saying Yes: The Whole House Says No",
+      "seconds": 867,
+      "bytes": 61831911,
+      "date": "2026-12-20",
+      "description": "Nobody in the house may say yes for a full day. Mummy is the judge.",
+      "file": "videos/dont-say-yes-24-hours.mp4",
+      "md5": "bd095e5f3df2dfd3dd362138f7f8d838"
+    },
+    {
+      "id": "road-trip-no-fight",
+      "series": "Family Challenges",
+      "number": 2,
+      "title": "Road Trip Challenge: 8 Hours in One Car Without a Fight",
+      "seconds": 870,
+      "bytes": 69000501,
+      "date": "2026-12-20",
+      "description": "Eight hours, one car, four people, and not a single fight allowed.",
+      "file": "videos/road-trip-no-fight.mp4",
+      "md5": "ae1a76a283033840ad5fdbc53da434e3"
+    },
+    {
+      "id": "dont-say-no-24-hours",
+      "series": "Family Challenges",
+      "number": 1,
+      "title": "24 Hours Without Saying No: Dad's Card Gets Swiped",
+      "seconds": 870,
+      "bytes": 63777452,
+      "date": "2026-12-20",
+      "description": "Nobody may say no for a day, and Papa's card is in play.",
+      "file": "videos/dont-say-no-24-hours.mp4",
+      "md5": "351791ee4ecc8897b36ad692abffb2a8"
     }
   ]
 }
