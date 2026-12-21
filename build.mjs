@@ -8,7 +8,7 @@ const arg = (name, fallback = '') => {
 };
 const ROOT = dirname(new URL(import.meta.url).pathname);
 const OUT = arg('out', ROOT);
-const MEDIA_BASE = arg('media-base', '');
+const MEDIA_BASE = arg('media-base', 'https://blind-tech-hub.github.io/vlog-hub/');
 const SITE_URL = arg('site-url', '');
 const DL_BASE = arg('download-base', 'https://raw.githubusercontent.com/Blind-tech-hub/vlog-hub/main/');
 
