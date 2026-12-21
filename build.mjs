@@ -38,8 +38,13 @@ const mb = (bytes) => {
 const prettyDate = (iso) => iso
   ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   : '';
-const mediaUrl = (file) => (MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + file : file);
-const downloadUrl = (file) => DL_BASE ? DL_BASE.replace(/\/?$/, '/') + file : mediaUrl(file);
+// An episode with an archive item plays from archive.org; otherwise from the GitHub Pages copy.
+const mediaUrl = (e) => (e.archive_item && e.archive
+  ? `https://archive.org/download/${e.archive_item}/${e.archive}`
+  : (MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + e.file : e.file));
+const downloadUrl = (e) => (e.archive_item && e.archive
+  ? `https://archive.org/download/${e.archive_item}/${e.archive}`
+  : (DL_BASE ? DL_BASE.replace(/\/?$/, '/') + e.file : mediaUrl(e)));
 
 const sorted = [...data.episodes].sort((a, b) => {
   if ((b.date || '') !== (a.date || '')) return (b.date || '').localeCompare(a.date || '');
@@ -48,7 +53,7 @@ const sorted = [...data.episodes].sort((a, b) => {
 
 const remoteOk = async (e) => {
   try {
-    const res = await fetch(mediaUrl(e.file), { method: 'HEAD' });
+    const res = await fetch(mediaUrl(e), { method: 'HEAD' });
     if (!res.ok) return false;
     const len = Number(res.headers.get('content-length') || 0);
     return !e.bytes || !len || len === e.bytes;
@@ -65,16 +70,16 @@ for (const e of sorted) {
 if (missing.length) console.warn('skipped (no file, local or remote): ' + missing.join(', '));
 
 const items = live.map((e) => {
-  const src = mediaUrl(e.file);
+  const src = mediaUrl(e);
   const label = e.number ? `Episode ${e.number}` : 'Vlog';
   const meta = [spokenLength(e.seconds) + (e.seconds ? ` (${clockLength(e.seconds)})` : ''), prettyDate(e.date), mb(e.bytes)]
     .filter(Boolean).join('. ');
   const dl = (e.file.split('/').pop() || 'video.mp4');
-  const dlHref = downloadUrl(e.file);
+  const dlHref = downloadUrl(e);
   return `    <article class="episode" id="${esc(e.id)}">
       <h2><span class="ep">${esc(label)}</span> ${esc(e.title)}</h2>
       <p class="meta">${esc(meta)}</p>
-${e.series ? `      <p class="series">Series: ${esc(e.series)}</p>\n` : ''}${e.description ? `      <p class="desc">${esc(e.description)}</p>\n` : ''}      <video controls preload="none" playsinline width="360" height="640"${e.poster ? ` poster="${esc(mediaUrl(e.poster))}"` : ''} title="${esc(label + ': ' + e.title)}">
+${e.series ? `      <p class="series">Series: ${esc(e.series)}</p>\n` : ''}${e.description ? `      <p class="desc">${esc(e.description)}</p>\n` : ''}      <video controls preload="none" playsinline width="360" height="640"${e.poster ? ` poster="${esc(mediaUrl({ ...e, file: e.poster, archive: '' }))}"` : ''} title="${esc(label + ': ' + e.title)}">
         <source src="${esc(src)}" type="video/mp4">
         <p>Your browser cannot play this video here. <a href="${esc(src)}">Download ${esc(e.title)} instead</a>.</p>
       </video>
