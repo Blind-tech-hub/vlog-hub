@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, copyFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -43,6 +43,10 @@ const mediaUrl = (e) => (e.archive_item && e.archive
   ? `https://archive.org/download/${e.archive_item}/${e.archive}`
   : (MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + e.file : e.file));
 const episodePage = (e) => `episodes/${e.id}.html`;
+const posterFor = (e) => {
+  if (e.poster) return e.poster;
+  return existsSync(join(ROOT, 'posters', `${e.id}.jpg`)) ? `/posters/${e.id}.jpg` : '';
+};
 const episodeUrl = (e) => SITE_URL.replace(/\/?$/, '/') + episodePage(e);
 
 const sorted = [...data.episodes].sort((a, b) => {
@@ -264,7 +268,7 @@ const episodePages = live.map((e) => {
         <button type="button" class="btn" data-copy data-url="${esc(url)}">Copy link</button>
       </p>
       <p class="status" role="status" aria-live="polite"></p>
-      <video id="player" controls preload="none" playsinline width="360" height="640"${e.poster ? ` poster="${esc(mediaUrl({ ...e, file: e.poster, archive: '' }))}"` : ''} title="${esc(titleLine(e))}">
+      <video id="player" controls preload="none" playsinline width="360" height="640"${posterFor(e) ? ` poster="${esc(posterFor(e))}"` : ''} title="${esc(titleLine(e))}">
         <source src="${esc(src)}" type="video/mp4">
         <p>Your browser cannot play this video here. <a href="${esc(src)}">Download ${esc(e.title)} instead</a>.</p>
       </video>
@@ -297,5 +301,10 @@ writeFileSync(join(OUT, 'index.html'), home);
 writeFileSync(join(OUT, 'style.css'), CSS);
 writeFileSync(join(OUT, 'site.js'), JS);
 for (const [p, html] of episodePages) writeFileSync(join(OUT, p), html);
+const posterDir = join(ROOT, 'posters');
+if (existsSync(posterDir)) {
+  mkdirSync(join(OUT, 'posters'), { recursive: true });
+  for (const f of readdirSync(posterDir)) copyFileSync(join(posterDir, f), join(OUT, 'posters', f));
+}
 writeFileSync(join(ROOT, 'index.html'), redirect);
 console.log(`built ${OUT}: home + ${episodePages.length} episode page(s); root index.html is now a redirect to ${SITE_URL}`);
