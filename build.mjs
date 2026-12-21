@@ -2,18 +2,20 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 const args = process.argv.slice(2);
-function arg(name, fallback = '') {
+const arg = (name, fallback = '') => {
   const i = args.indexOf('--' + name);
   return i === -1 ? fallback : (args[i + 1] ?? fallback);
-}
+};
 const ROOT = dirname(new URL(import.meta.url).pathname);
 const OUT = arg('out', join(ROOT, 'dist'));
-const MEDIA_BASE = arg('media-base', ''); // '' = relative paths (same host)
+const MEDIA_BASE = arg('media-base', '');
+const SITE_URL = arg('site-url', '');
+const DL_BASE = arg('download-base', 'https://raw.githubusercontent.com/Blind-tech-hub/vlog-hub/main/');
 
 const data = JSON.parse(readFileSync(join(ROOT, 'episodes.json'), 'utf8'));
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function spokenLength(sec) {
+const spokenLength = (sec) => {
   if (!sec) return '';
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60);
   const parts = [];
@@ -21,46 +23,57 @@ function spokenLength(sec) {
   if (m) parts.push(m + (m === 1 ? ' minute' : ' minutes'));
   if (s) parts.push(s + (s === 1 ? ' second' : ' seconds'));
   return parts.join(' ') || '0 seconds';
-}
-function clockLength(sec) {
+};
+const clockLength = (sec) => {
   if (!sec) return '';
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60);
   const pad = (n) => String(n).padStart(2, '0');
   return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
-}
-function mb(bytes) {
+};
+const mb = (bytes) => {
   if (!bytes) return '';
   const v = bytes / 1048576;
   return (v >= 10 ? Math.round(v) : v.toFixed(1)) + ' MB';
-}
-function prettyDate(iso) {
-  if (!iso) return '';
-  const d = new Date(iso + 'T12:00:00Z');
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-}
-function url(file) {
-  return MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + file : file;
-}
+};
+const prettyDate = (iso) => iso
+  ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : '';
+const mediaUrl = (file) => (MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + file : file);
+const downloadUrl = (file) => DL_BASE ? DL_BASE.replace(/\/?$/, '/') + file : mediaUrl(file);
 
-const eps = [...data.episodes].sort((a, b) => {
+const sorted = [...data.episodes].sort((a, b) => {
   if ((b.date || '') !== (a.date || '')) return (b.date || '').localeCompare(a.date || '');
   return (b.number || 0) - (a.number || 0);
 });
-const live = eps.filter(e => e.live !== false);
+
+const missing = [];
+const live = sorted.filter((e) => {
+  if (e.live === false) return false;
+  if (!existsSync(join(ROOT, e.file))) { missing.push(e.file); return false; }
+  return true;
+});
+if (missing.length) console.warn('skipped (file not in repo yet): ' + missing.join(', '));
 
 const items = live.map((e) => {
-  const src = url(e.file);
+  const src = mediaUrl(e.file);
   const label = e.number ? `Episode ${e.number}` : 'Vlog';
   const meta = [spokenLength(e.seconds) + (e.seconds ? ` (${clockLength(e.seconds)})` : ''), prettyDate(e.date), mb(e.bytes)]
     .filter(Boolean).join('. ');
-  return `    <article class="episode">
+  const dl = (e.file.split('/').pop() || 'video.mp4');
+  const dlHref = downloadUrl(e.file);
+  return `    <article class="episode" id="${esc(e.id)}">
       <h2><span class="ep">${esc(label)}</span> ${esc(e.title)}</h2>
       <p class="meta">${esc(meta)}</p>
 ${e.series ? `      <p class="series">Series: ${esc(e.series)}</p>\n` : ''}${e.description ? `      <p class="desc">${esc(e.description)}</p>\n` : ''}      <video controls preload="none" playsinline width="360" height="640" title="${esc(label + ': ' + e.title)}">
         <source src="${esc(src)}" type="video/mp4">
         <p>Your browser cannot play this video here. <a href="${esc(src)}">Download ${esc(e.title)} instead</a>.</p>
       </video>
-      <p class="links"><a href="${esc(src)}">Download ${esc(e.title)} or open it in your own player (${esc(mb(e.bytes))})</a></p>
+      <p class="actions">
+        <a class="btn" href="${esc(dlHref)}" download="${esc(dl)}" type="video/mp4">Download ${esc(e.title)} (${esc(mb(e.bytes))})</a>
+        <button type="button" class="btn" data-share="${esc(e.id)}" data-title="${esc(e.title)}" aria-describedby="share-note">Share this video</button>
+        <button type="button" class="btn" data-copy="${esc(e.id)}">Copy link to this video</button>
+      </p>
+      <p class="status" role="status" aria-live="polite"></p>
     </article>`;
 }).join('\n');
 
@@ -71,7 +84,10 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(data.site.title)} - ${esc(data.site.brand)}</title>
-<meta name="description" content="Every vlog from ${esc(data.site.brand)}, newest first. Play them here or download them.">
+<meta name="description" content="Every vlog from ${esc(data.site.brand)}, newest first. Play them here, download them, or share them.">
+<meta property="og:title" content="${esc(data.site.title)} - ${esc(data.site.brand)}">
+<meta property="og:description" content="Every vlog from ${esc(data.site.brand)}, newest first.">
+<meta property="og:type" content="website">
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -93,8 +109,11 @@ const html = `<!doctype html>
   @media (prefers-color-scheme: dark) { .meta, .series { color: #cfcfcf; } }
   .desc { margin: .6rem 0; }
   video { display: block; width: 100%; max-width: 360px; height: auto; margin: .75rem 0; background: #000; }
-  .links { margin: .5rem 0 0; }
-  a:focus-visible, video:focus-visible { outline: 3px solid #1a6cff; outline-offset: 3px; }
+  .actions { margin: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+  .btn { display: inline-block; padding: .7rem 1rem; border: 2px solid #1a6cff; border-radius: .4rem; background: #fff; color: #0b3d91; font: inherit; font-size: 1rem; text-decoration: none; }
+  @media (prefers-color-scheme: dark) { .btn { background: #111; color: #9fd0ff; border-color: #6fa8ff; } }
+  .status { margin: .6rem 0 0; font-size: .95rem; min-height: 1.4em; }
+  a:focus-visible, button:focus-visible, video:focus-visible { outline: 3px solid #1a6cff; outline-offset: 3px; }
   footer { margin-top: 3rem; font-size: .9rem; color: #444; }
   @media (prefers-color-scheme: dark) { footer { color: #cfcfcf; } }
 </style>
@@ -110,10 +129,70 @@ const html = `<!doctype html>
 <section id="episodes" aria-label="Episode list">
 ${items || '    <p>No vlogs are published yet.</p>'}
 </section>
+<p id="share-note" class="visually-hidden" hidden>Opens your phone's share menu if it has one; otherwise copies the link.</p>
 <footer>
-  <p>${esc(data.site.brand)}. Every video on this page is a direct file link, so it works with your own video player too.</p>
+  <p>${esc(data.site.brand)}. Every video here is a direct file link, so it plays in your own video player too, and the download link saves the file.</p>
 </footer>
 </main>
+<script>
+(function () {
+  var pageUrl = function (id) {
+    var u = new URL(window.location.href);
+    u.hash = id;
+    return u.toString();
+  };
+  var say = function (article, text) {
+    var s = article.querySelector('.status');
+    if (s) { s.textContent = text; }
+  };
+  var copy = function (text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  };
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-share],[data-copy]');
+    if (!btn) return;
+    var article = btn.closest('.episode');
+    var id = btn.getAttribute('data-share') || btn.getAttribute('data-copy');
+    var url = pageUrl(id);
+    var title = btn.getAttribute('data-title') || document.title;
+    if (btn.hasAttribute('data-copy')) {
+      copy(url).then(function () { say(article, 'Link copied: ' + url); })
+                .catch(function () { say(article, 'Could not copy. The link is ' + url); });
+      return;
+    }
+    if (navigator.share) {
+      navigator.share({ title: title, text: title, url: url })
+        .then(function () { say(article, 'Shared.'); })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') { say(article, 'Share cancelled.'); return; }
+          copy(url).then(function () { say(article, 'Sharing is not available, so the link was copied instead: ' + url); })
+                    .catch(function () { say(article, 'Sharing is not available. The link is ' + url); });
+        });
+    } else {
+      copy(url).then(function () { say(article, 'Sharing is not available in this browser, so the link was copied: ' + url); })
+                .catch(function () { say(article, 'Sharing is not available. The link is ' + url); });
+    }
+  });
+})();
+</script>
 </body>
 </html>
 `;
