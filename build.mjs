@@ -273,6 +273,10 @@ const episodePages = live.map((e) => {
         <p>Your browser cannot play this video here. <a href="${esc(src)}">Download ${esc(e.title)} instead</a>.</p>
       </video>
       <p class="facts">Link to this episode: ${esc(url)}</p>
+      <h2 class="section">Other episodes</h2>
+      <ul class="episodes">
+${live.filter((o) => o.id !== e.id).map((o) => `        <li><a href="/${esc(episodePage(o))}">${esc(titleLine(o))}</a></li>`).join('\n')}
+      </ul>
     </article>
   </div>
 </main>
@@ -307,4 +311,12 @@ if (existsSync(posterDir)) {
   for (const f of readdirSync(posterDir)) copyFileSync(join(posterDir, f), join(OUT, 'posters', f));
 }
 writeFileSync(join(ROOT, 'index.html'), redirect);
+
+const base = SITE_URL.replace(/\/?$/, '/');
+const lastHome = live.reduce((m, e) => (e.date && e.date > m ? e.date : m), '');
+const urls = [`  <url><loc>${esc(base)}</loc>${lastHome ? `<lastmod>${lastHome}</lastmod>` : ''}</url>`]
+  .concat(live.map((e) => `  <url><loc>${esc(episodeUrl(e))}</loc>${e.date ? `<lastmod>${e.date}</lastmod>` : ''}</url>`));
+writeFileSync(join(OUT, 'sitemap.xml'),
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n');
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${base}sitemap.xml\n`);
 console.log(`built ${OUT}: home + ${episodePages.length} episode page(s); root index.html is now a redirect to ${SITE_URL}`);
