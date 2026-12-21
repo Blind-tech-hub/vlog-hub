@@ -76,6 +76,11 @@ if (missing.length) console.warn('skipped (no file, local or remote): ' + missin
 
 const label = (e) => (e.pilot ? 'Pilot' : e.number ? `Episode ${e.number}` : 'Vlog');
 const seriesName = (e) => e.series || 'Vlogs';
+const isoDuration = (sec) => {
+  if (!sec) return '';
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60);
+  return 'PT' + (h ? h + 'H' : '') + (m ? m + 'M' : '') + (s ? s + 'S' : '');
+};
 const titleLine = (e) => (e.number ? `Episode ${e.number}: ${e.title}` : e.title);
 
 const CSS = `:root{--ink:#14161c;--muted:#59606f;--line:#e2e5ee;--accent:#0b5fff;--accent-ink:#0a3fb0;--bg:#fff;--card:#f6f8fc;--chip:#eaf0ff}
@@ -171,7 +176,7 @@ const JS = `(function(){
 })();
 `;
 
-const head = (title, desc, canonical) => `<!doctype html>
+const head = (title, desc, canonical, extraHead = '', ogType = 'website') => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -180,7 +185,8 @@ const head = (title, desc, canonical) => `<!doctype html>
 <meta name="description" content="${esc(desc)}">
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${esc(ogType)}">
+${extraHead}
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -257,10 +263,28 @@ const episodePages = live.map((e) => {
   const url = episodeUrl(e);
   const dl = e.file.split('/').pop() || 'video.mp4';
   const dlHref = (e.url || (e.archive_item && e.archive)) ? src : `https://raw.githubusercontent.com/Blind-tech-hub/vlog-hub/main/${e.file}`;
+  const posterAbs = posterFor(e) ? SITE_URL.replace(/\/?$/, '') + posterFor(e) : '';
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: titleLine(e),
+    description: e.description || `${titleLine(e)} from ${data.site.brand}.`,
+    uploadDate: e.date ? `${e.date}T00:00:00+05:30` : undefined,
+    duration: isoDuration(e.seconds) || undefined,
+    thumbnailUrl: posterAbs ? [posterAbs] : undefined,
+    contentUrl: src,
+    embedUrl: url,
+    url,
+    publisher: { '@type': 'Organization', name: data.site.brand },
+  };
+  for (const k of Object.keys(jsonld)) if (jsonld[k] === undefined) delete jsonld[k];
+  const ld = '<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>';
   return [`episodes/${e.id}.html`, head(
     `${titleLine(e)} - ${data.site.brand}`,
     e.description || `${titleLine(e)} from ${data.site.brand}.`,
     url,
+    ld,
+    'video.other',
   ) + `<main id="main">
   <div class="wrap">
     <a class="backlink" href="/">All episodes</a>
