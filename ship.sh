@@ -2,7 +2,7 @@
 set -e
 cd /workspace/vloghub
 node build.mjs
-node deploy.mjs blindtechhub-vlog . > /tmp/dep.json 2>&1
+node deploy.mjs blindtechhub-vlog site > /tmp/dep.json 2>&1
 DID=$(grep -o 'dpl_[A-Za-z0-9]*' /tmp/dep.json | head -1)
 echo "deploy $DID"
 VT=$(cat /home/sandbox/.vault/vercel-token-blind-tech-hub-team-92c496/password | tr -d '\n')

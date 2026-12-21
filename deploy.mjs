@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 const TOKEN = readFileSync('/home/sandbox/.vault/vercel-token-blind-tech-hub-team-92c496/password', 'utf8').trim();
 const TEAM = 'team_PoalyLVf7bGhP4Z3unSWSVKM';
 const NAME = process.argv[2] || 'blindtechhub-vlog';
-const DIR = process.argv[3] || '.';
+const DIR = process.argv[3] || 'site';
 
 function walk(dir, base = dir) {
   const out = [];
