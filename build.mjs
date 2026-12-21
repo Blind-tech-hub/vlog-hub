@@ -72,6 +72,7 @@ for (const e of sorted) {
 if (missing.length) console.warn('skipped (no file, local or remote): ' + missing.join(', '));
 
 const label = (e) => (e.number ? `Episode ${e.number}` : 'Vlog');
+const seriesName = (e) => e.series || 'Vlogs';
 const titleLine = (e) => (e.number ? `Episode ${e.number}: ${e.title}` : e.title);
 
 const CSS = `:root{--ink:#14161c;--muted:#59606f;--line:#e2e5ee;--accent:#0b5fff;--accent-ink:#0a3fb0;--bg:#fff;--card:#f6f8fc;--chip:#eaf0ff}
@@ -202,13 +203,13 @@ const foot = (extra = '') => `
 
 const factLine = (e) => {
   const bits = [];
-  if (e.date) bits.push(`Uploaded ${prettyDate(e.date)}`);
+  if (e.date) bits.push(`Published ${prettyDate(e.date)}`);
   if (e.seconds) bits.push(`${spokenLength(e.seconds)} (${clockLength(e.seconds)})`);
   if (e.bytes) bits.push(mb(e.bytes));
   return bits.join(' · ');
 };
 
-const homeItems = live.map((e) => `      <li>
+const card = (e) => `      <li>
         <article class="card">
           <p class="num">${esc(label(e))}</p>
           <h2><a href="/${esc(episodePage(e))}">${esc(e.title)}</a></h2>
@@ -217,7 +218,21 @@ const homeItems = live.map((e) => `      <li>
           ${e.description ? `<p class="desc">${esc(e.description)}</p>` : ''}
           <p class="actions"><a class="btn primary" href="/${esc(episodePage(e))}">Open ${esc(titleLine(e))}</a></p>
         </article>
-      </li>`).join('\n');
+      </li>`;
+
+const seriesGroups = [];
+for (const e of live) {
+  const name = seriesName(e);
+  let g = seriesGroups.find((x) => x.name === name);
+  if (!g) { g = { name, episodes: [], latest: '' }; seriesGroups.push(g); }
+  g.episodes.push(e);
+  if ((e.date || '') > g.latest) g.latest = e.date || '';
+}
+seriesGroups.sort((a, b) => b.latest.localeCompare(a.latest));
+const homeItems = seriesGroups.map((g) => `    <h2 class="section">${esc(g.name)}</h2>
+    <ul class="episodes">
+${g.episodes.map(card).join('\n')}
+    </ul>`).join('\n');
 
 const home = head(
   `${data.site.title} - ${data.site.brand}`,
@@ -228,10 +243,7 @@ const home = head(
     <h1>${esc(data.site.title)}</h1>
     <p class="lede">${esc(data.site.intro)}</p>
     <p class="count">${live.length} ${live.length === 1 ? 'episode' : 'episodes'}, newest first</p>
-    <h2 class="section">All episodes</h2>
-    <ul class="episodes">
-${homeItems || '      <li><p>No vlogs are published yet.</p></li>'}
-    </ul>
+${homeItems || '    <p>No vlogs are published yet.</p>'}
     <p class="status" role="status" aria-live="polite"></p>
   </div>
 </main>
@@ -256,7 +268,7 @@ const episodePages = live.map((e) => {
       <dl class="facts-list">
         ${e.number ? `<dt>Episode</dt><dd>${esc(String(e.number))}</dd>` : ''}
         ${e.series ? `<dt>Series</dt><dd>${esc(e.series)}</dd>` : ''}
-        ${e.date ? `<dt>Uploaded</dt><dd>${esc(prettyDate(e.date))}</dd>` : ''}
+        ${e.date ? `<dt>Published</dt><dd>${esc(prettyDate(e.date))}</dd>` : ''}
         ${e.seconds ? `<dt>Length</dt><dd>${esc(spokenLength(e.seconds))} (${esc(clockLength(e.seconds))})</dd>` : ''}
         ${e.bytes ? `<dt>File size</dt><dd>${esc(mb(e.bytes))}</dd>` : ''}
       </dl>
@@ -273,10 +285,11 @@ const episodePages = live.map((e) => {
         <p>Your browser cannot play this video here. <a href="${esc(src)}">Download ${esc(e.title)} instead</a>.</p>
       </video>
       <p class="facts">Link to this episode: ${esc(url)}</p>
-      <h2 class="section">Other episodes</h2>
+      <h2 class="section">More in ${esc(seriesName(e))}</h2>
       <ul class="episodes">
-${live.filter((o) => o.id !== e.id).map((o) => `        <li><a href="/${esc(episodePage(o))}">${esc(titleLine(o))}</a></li>`).join('\n')}
+${live.filter((o) => o.id !== e.id && seriesName(o) === seriesName(e)).map((o) => `        <li><a href="/${esc(episodePage(o))}">${esc(titleLine(o))}</a></li>`).join('\n')}
       </ul>
+      <p class="facts"><a href="/">All episodes</a></p>
     </article>
   </div>
 </main>
