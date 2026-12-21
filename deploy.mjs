@@ -16,7 +16,7 @@ function walk(dir, base = dir) {
   }
   return out;
 }
-const files = walk(DIR).map((f) => ({ file: f, data: readFileSync(join(DIR, f)).toString('base64') }));
+const files = walk(DIR).map((f) => ({ file: f, data: readFileSync(join(DIR, f), 'utf8') }));
 console.log('uploading', files.map(f => f.file).join(', '));
 
 const res = await fetch(`https://api.vercel.com/v13/deployments?teamId=${TEAM}&forceNew=1`, {

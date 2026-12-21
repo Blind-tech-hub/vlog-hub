@@ -64,12 +64,12 @@ const items = live.map((e) => {
   return `    <article class="episode" id="${esc(e.id)}">
       <h2><span class="ep">${esc(label)}</span> ${esc(e.title)}</h2>
       <p class="meta">${esc(meta)}</p>
-${e.series ? `      <p class="series">Series: ${esc(e.series)}</p>\n` : ''}${e.description ? `      <p class="desc">${esc(e.description)}</p>\n` : ''}      <video controls preload="none" playsinline width="360" height="640" title="${esc(label + ': ' + e.title)}">
+${e.series ? `      <p class="series">Series: ${esc(e.series)}</p>\n` : ''}${e.description ? `      <p class="desc">${esc(e.description)}</p>\n` : ''}      <video controls preload="none" playsinline width="360" height="640"${e.poster ? ` poster="${esc(mediaUrl(e.poster))}"` : ''} title="${esc(label + ': ' + e.title)}">
         <source src="${esc(src)}" type="video/mp4">
         <p>Your browser cannot play this video here. <a href="${esc(src)}">Download ${esc(e.title)} instead</a>.</p>
       </video>
       <p class="actions">
-        <a class="btn" href="${esc(dlHref)}" download="${esc(dl)}" type="video/mp4">Download ${esc(e.title)} (${esc(mb(e.bytes))})</a>
+        <a class="btn" href="${esc(dlHref)}" download="${esc(dl)}" type="video/mp4">Download ${esc(e.title)}${e.bytes ? ` (${esc(mb(e.bytes))})` : ''}</a>
         <button type="button" class="btn" data-share="${esc(e.id)}" data-title="${esc(e.title)}" aria-describedby="share-note">Share this video</button>
         <button type="button" class="btn" data-copy="${esc(e.id)}">Copy link to this video</button>
       </p>
