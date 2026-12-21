@@ -17,7 +17,7 @@ function walk(dir, base = dir) {
   return out;
 }
 const SKIP = /^(videos\/|\.git\/|node_modules\/|dist\/)/;
-const files = walk(DIR).filter((f) => !SKIP.test(f) && /\.(html|json|txt|css|js|svg|png|ico|xml)$/i.test(f))
+const files = walk(DIR).filter((f) => !SKIP.test(f) && /\.(html|json|txt|css|js|svg|png|jpg|jpeg|webp|ico|xml)$/i.test(f))
   .map((f) => ({ file: f, data: readFileSync(join(DIR, f), 'utf8') }));
 console.log('uploading', files.map(f => f.file).join(', '));
 
