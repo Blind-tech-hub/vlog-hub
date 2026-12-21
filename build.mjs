@@ -39,9 +39,12 @@ const prettyDate = (iso) => iso
   : '';
 
 // An episode with an archive item plays from archive.org; otherwise from the GitHub Pages copy.
-const mediaUrl = (e) => (e.archive_item && e.archive
-  ? `https://archive.org/download/${e.archive_item}/${e.archive}`
-  : (MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + e.file : e.file));
+// An episode can carry its own absolute "url" (archive.org); that wins over the repo copy.
+const mediaUrl = (e) => (e.url
+  ? e.url
+  : e.archive_item && e.archive
+    ? `https://archive.org/download/${e.archive_item}/${e.archive}`
+    : (MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + e.file : e.file));
 const episodePage = (e) => `episodes/${e.id}.html`;
 const posterFor = (e) => {
   if (e.poster) return e.poster;
@@ -66,7 +69,7 @@ const missing = [];
 const live = [];
 for (const e of sorted) {
   if (e.live === false) continue;
-  if (existsSync(join(ROOT, e.file)) || (await remoteOk(e))) { live.push(e); continue; }
+  if (e.url || existsSync(join(ROOT, e.file)) || (await remoteOk(e))) { live.push(e); continue; }
   missing.push(e.file);
 }
 if (missing.length) console.warn('skipped (no file, local or remote): ' + missing.join(', '));
@@ -253,7 +256,7 @@ const episodePages = live.map((e) => {
   const src = mediaUrl(e);
   const url = episodeUrl(e);
   const dl = e.file.split('/').pop() || 'video.mp4';
-  const dlHref = (e.archive_item && e.archive) ? src : `https://raw.githubusercontent.com/Blind-tech-hub/vlog-hub/main/${e.file}`;
+  const dlHref = (e.url || (e.archive_item && e.archive)) ? src : `https://raw.githubusercontent.com/Blind-tech-hub/vlog-hub/main/${e.file}`;
   return [`episodes/${e.id}.html`, head(
     `${titleLine(e)} - ${data.site.brand}`,
     e.description || `${titleLine(e)} from ${data.site.brand}.`,
