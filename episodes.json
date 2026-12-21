@@ -13,9 +13,45 @@
       "seconds": 874,
       "bytes": 44020045,
       "date": "2026-12-21",
-      "description": "",
+      "description": "One full minute with nobody in the house speaking a single word. It sounds easy. Bhai bets it is.",
       "file": "videos/one-minute-of-silence.mp4",
       "md5": "39ae10785c62e54ced868094a6d55e44"
+    },
+    {
+      "id": "the-family-truth",
+      "series": "Ignoring Mom 24hrs",
+      "number": 3,
+      "title": "The Family Truth",
+      "seconds": 867,
+      "bytes": 43968570,
+      "date": "2026-12-20",
+      "description": "No games today. Everyone has to say one truth the rest of the house does not already know.",
+      "file": "videos/the-family-truth.mp4",
+      "md5": "54169e0502955ff4fe7e1553f4b13a6f"
+    },
+    {
+      "id": "hindi-numbers-only",
+      "series": "Ignoring Mom 24hrs",
+      "number": 2,
+      "title": "Hindi Numbers Only",
+      "seconds": 865,
+      "bytes": 42906702,
+      "date": "2026-12-20",
+      "description": "English numbers are banned for the day. Say one out loud and you have lost.",
+      "file": "videos/hindi-numbers-only.mp4",
+      "md5": "d2cda5c07ca93c7aef55cc09a69ebe92"
+    },
+    {
+      "id": "hide-my-phone",
+      "series": "Ignoring Mom 24hrs",
+      "number": 1,
+      "title": "Hide My Phone",
+      "seconds": 871,
+      "bytes": 43040027,
+      "date": "2026-12-19",
+      "description": "Everyone hides their own phone somewhere in the house, then has to find it again. Whoever fails washes the dishes for a week.",
+      "file": "videos/hide-my-phone.mp4",
+      "md5": "9e549669bdc76821908cf55951724fb1"
     }
   ]
 }
