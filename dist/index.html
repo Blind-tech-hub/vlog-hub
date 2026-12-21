@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vlog hub - Blind Tech Hub</title>
+<meta name="description" content="Every vlog from Blind Tech Hub, newest first. Play them here or download them.">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html { font-size: 125%; }
+  body { margin: 0; padding: 0 1rem 4rem; background: #fff; color: #111; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #f2f2f2; } a { color: #9fd0ff; } }
+  main { max-width: 42rem; margin: 0 auto; }
+  header { padding: 1.5rem 0 .5rem; }
+  h1 { font-size: 2rem; margin: 0 0 .5rem; }
+  .skip { position: absolute; left: -9999px; top: 0; background: #111; color: #fff; padding: .75rem 1rem; }
+  .skip:focus { left: .5rem; top: .5rem; z-index: 10; }
+  .intro { font-size: 1.05rem; }
+  .count { font-weight: 600; }
+  .episode { border-top: 1px solid #bbb; padding: 1.5rem 0 1rem; }
+  .episode h2 { font-size: 1.35rem; margin: 0 0 .35rem; }
+  .ep { display: block; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; color: #555; }
+  @media (prefers-color-scheme: dark) { .ep { color: #bbb; } .episode { border-color: #444; } }
+  .meta, .series { margin: .2rem 0; font-size: .95rem; color: #444; }
+  @media (prefers-color-scheme: dark) { .meta, .series { color: #cfcfcf; } }
+  .desc { margin: .6rem 0; }
+  video { display: block; width: 100%; max-width: 360px; height: auto; margin: .75rem 0; background: #000; }
+  .links { margin: .5rem 0 0; }
+  a:focus-visible, video:focus-visible { outline: 3px solid #1a6cff; outline-offset: 3px; }
+  footer { margin-top: 3rem; font-size: .9rem; color: #444; }
+  @media (prefers-color-scheme: dark) { footer { color: #cfcfcf; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#episodes">Skip to the episode list</a>
+<main>
+<header>
+  <h1>Vlog hub</h1>
+  <p class="intro">Every vlog, newest first. Each one plays right here, or you can download it and watch it in your own player.</p>
+  <p class="count">1 vlog, newest first.</p>
+</header>
+<section id="episodes" aria-label="Episode list">
+    <article class="episode">
+      <h2><span class="ep">Episode 4</span> One Minute of Silence</h2>
+      <p class="meta">14 minutes 34 seconds (14:34). 21 December 2026. 42 MB</p>
+      <p class="series">Series: Ignoring Mom 24hrs</p>
+      <video controls preload="none" playsinline width="360" height="640" title="Episode 4: One Minute of Silence">
+        <source src="videos/one-minute-of-silence.mp4" type="video/mp4">
+        <p>Your browser cannot play this video here. <a href="videos/one-minute-of-silence.mp4">Download One Minute of Silence instead</a>.</p>
+      </video>
+      <p class="links"><a href="videos/one-minute-of-silence.mp4">Download One Minute of Silence or open it in your own player (42 MB)</a></p>
+    </article>
+</section>
+<footer>
+  <p>Blind Tech Hub. Every video on this page is a direct file link, so it works with your own video player too.</p>
+</footer>
+</main>
+</body>
+</html>

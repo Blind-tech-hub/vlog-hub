@@ -1,0 +1,124 @@
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+
+const args = process.argv.slice(2);
+function arg(name, fallback = '') {
+  const i = args.indexOf('--' + name);
+  return i === -1 ? fallback : (args[i + 1] ?? fallback);
+}
+const ROOT = dirname(new URL(import.meta.url).pathname);
+const OUT = arg('out', join(ROOT, 'dist'));
+const MEDIA_BASE = arg('media-base', ''); // '' = relative paths (same host)
+
+const data = JSON.parse(readFileSync(join(ROOT, 'episodes.json'), 'utf8'));
+const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function spokenLength(sec) {
+  if (!sec) return '';
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60);
+  const parts = [];
+  if (h) parts.push(h + (h === 1 ? ' hour' : ' hours'));
+  if (m) parts.push(m + (m === 1 ? ' minute' : ' minutes'));
+  if (s) parts.push(s + (s === 1 ? ' second' : ' seconds'));
+  return parts.join(' ') || '0 seconds';
+}
+function clockLength(sec) {
+  if (!sec) return '';
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60);
+  const pad = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+function mb(bytes) {
+  if (!bytes) return '';
+  const v = bytes / 1048576;
+  return (v >= 10 ? Math.round(v) : v.toFixed(1)) + ' MB';
+}
+function prettyDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00Z');
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+function url(file) {
+  return MEDIA_BASE ? MEDIA_BASE.replace(/\/?$/, '/') + file : file;
+}
+
+const eps = [...data.episodes].sort((a, b) => {
+  if ((b.date || '') !== (a.date || '')) return (b.date || '').localeCompare(a.date || '');
+  return (b.number || 0) - (a.number || 0);
+});
+const live = eps.filter(e => e.live !== false);
+
+const items = live.map((e) => {
+  const src = url(e.file);
+  const label = e.number ? `Episode ${e.number}` : 'Vlog';
+  const meta = [spokenLength(e.seconds) + (e.seconds ? ` (${clockLength(e.seconds)})` : ''), prettyDate(e.date), mb(e.bytes)]
+    .filter(Boolean).join('. ');
+  return `    <article class="episode">
+      <h2><span class="ep">${esc(label)}</span> ${esc(e.title)}</h2>
+      <p class="meta">${esc(meta)}</p>
+${e.series ? `      <p class="series">Series: ${esc(e.series)}</p>\n` : ''}${e.description ? `      <p class="desc">${esc(e.description)}</p>\n` : ''}      <video controls preload="none" playsinline width="360" height="640" title="${esc(label + ': ' + e.title)}">
+        <source src="${esc(src)}" type="video/mp4">
+        <p>Your browser cannot play this video here. <a href="${esc(src)}">Download ${esc(e.title)} instead</a>.</p>
+      </video>
+      <p class="links"><a href="${esc(src)}">Download ${esc(e.title)} or open it in your own player (${esc(mb(e.bytes))})</a></p>
+    </article>`;
+}).join('\n');
+
+const count = live.length;
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(data.site.title)} - ${esc(data.site.brand)}</title>
+<meta name="description" content="Every vlog from ${esc(data.site.brand)}, newest first. Play them here or download them.">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html { font-size: 125%; }
+  body { margin: 0; padding: 0 1rem 4rem; background: #fff; color: #111; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #f2f2f2; } a { color: #9fd0ff; } }
+  main { max-width: 42rem; margin: 0 auto; }
+  header { padding: 1.5rem 0 .5rem; }
+  h1 { font-size: 2rem; margin: 0 0 .5rem; }
+  .skip { position: absolute; left: -9999px; top: 0; background: #111; color: #fff; padding: .75rem 1rem; }
+  .skip:focus { left: .5rem; top: .5rem; z-index: 10; }
+  .intro { font-size: 1.05rem; }
+  .count { font-weight: 600; }
+  .episode { border-top: 1px solid #bbb; padding: 1.5rem 0 1rem; }
+  .episode h2 { font-size: 1.35rem; margin: 0 0 .35rem; }
+  .ep { display: block; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; color: #555; }
+  @media (prefers-color-scheme: dark) { .ep { color: #bbb; } .episode { border-color: #444; } }
+  .meta, .series { margin: .2rem 0; font-size: .95rem; color: #444; }
+  @media (prefers-color-scheme: dark) { .meta, .series { color: #cfcfcf; } }
+  .desc { margin: .6rem 0; }
+  video { display: block; width: 100%; max-width: 360px; height: auto; margin: .75rem 0; background: #000; }
+  .links { margin: .5rem 0 0; }
+  a:focus-visible, video:focus-visible { outline: 3px solid #1a6cff; outline-offset: 3px; }
+  footer { margin-top: 3rem; font-size: .9rem; color: #444; }
+  @media (prefers-color-scheme: dark) { footer { color: #cfcfcf; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#episodes">Skip to the episode list</a>
+<main>
+<header>
+  <h1>${esc(data.site.title)}</h1>
+  <p class="intro">${esc(data.site.intro)}</p>
+  <p class="count">${count} ${count === 1 ? 'vlog' : 'vlogs'}, newest first.</p>
+</header>
+<section id="episodes" aria-label="Episode list">
+${items || '    <p>No vlogs are published yet.</p>'}
+</section>
+<footer>
+  <p>${esc(data.site.brand)}. Every video on this page is a direct file link, so it works with your own video player too.</p>
+</footer>
+</main>
+</body>
+</html>
+`;
+
+if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
+writeFileSync(join(OUT, 'index.html'), html);
+writeFileSync(join(OUT, 'episodes.json'), JSON.stringify(data, null, 2) + '\n');
+console.log(`built ${OUT}/index.html - ${count} episode(s), media base: ${MEDIA_BASE || '(relative)'}`);
