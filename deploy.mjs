@@ -17,8 +17,11 @@ function walk(dir, base = dir) {
   return out;
 }
 const SKIP = /^(videos\/|\.git\/|node_modules\/|dist\/)/;
+const BIN = /\.(jpg|jpeg|png|ico|webp)$/i;
 const files = walk(DIR).filter((f) => !SKIP.test(f) && /\.(html|json|txt|css|js|svg|png|jpg|jpeg|webp|ico|xml)$/i.test(f))
-  .map((f) => ({ file: f, data: readFileSync(join(DIR, f), 'utf8') }));
+  .map((f) => BIN.test(f)
+    ? { file: f, data: readFileSync(join(DIR, f)).toString('base64'), encoding: 'base64' }
+    : { file: f, data: readFileSync(join(DIR, f), 'utf8') });
 console.log('uploading', files.map(f => f.file).join(', '));
 
 const res = await fetch(`https://api.vercel.com/v13/deployments?teamId=${TEAM}&forceNew=1`, {
